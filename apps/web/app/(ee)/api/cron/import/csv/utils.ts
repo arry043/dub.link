@@ -62,33 +62,41 @@ export async function sendCsvImportEmails({
 
   const ownerEmail = workspace?.users[0].user.email ?? "";
 
+  const emailPromises: ReturnType<typeof sendEmail>[] = [];
+
   if (count > 0) {
-    sendEmail({
-      subject: `Your CSV links have been imported!`,
-      to: ownerEmail,
-      react: LinksImported({
-        email: ownerEmail,
-        provider: "CSV",
-        count,
-        links: workspace?.links ?? [],
-        domains,
-        workspaceName: workspace?.name ?? "",
-        workspaceSlug: workspace?.slug ?? "",
+    emailPromises.push(
+      sendEmail({
+        subject: `Your CSV links have been imported!`,
+        to: ownerEmail,
+        react: LinksImported({
+          email: ownerEmail,
+          provider: "CSV",
+          count,
+          links: workspace?.links ?? [],
+          domains,
+          workspaceName: workspace?.name ?? "",
+          workspaceSlug: workspace?.slug ?? "",
+        }),
       }),
-    });
+    );
   }
 
   if (errorLinks.length > 0) {
-    sendEmail({
-      subject: `Some CSV links failed to import`,
-      to: ownerEmail,
-      react: LinksImportErrors({
-        email: ownerEmail,
-        provider: "CSV",
-        errorLinks,
-        workspaceName: workspace?.name ?? "",
-        workspaceSlug: workspace?.slug ?? "",
+    emailPromises.push(
+      sendEmail({
+        subject: `Some CSV links failed to import`,
+        to: ownerEmail,
+        react: LinksImportErrors({
+          email: ownerEmail,
+          provider: "CSV",
+          errorLinks,
+          workspaceName: workspace?.name ?? "",
+          workspaceSlug: workspace?.slug ?? "",
+        }),
       }),
-    });
+    );
   }
+
+  await Promise.all(emailPromises);
 }
